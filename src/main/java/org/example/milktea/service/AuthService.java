@@ -88,7 +88,7 @@ public class AuthService {
         );
 
         user.setRole(
-                "ROLE_USER"
+                "ROLE_CUSTOMER"
         );
 
 
@@ -100,39 +100,73 @@ public class AuthService {
     // LOGIN
     // =============================
 
-    public TokenResponse login(
-            LoginRequest request
-    ) {
+    public TokenResponse login(LoginRequest request) {
+
+        System.out.println(
+                "===== LOGIN EMAIL: "
+                        + request.email()
+                        + " ====="
+        );
+
+        User user = userRepository
+                .findByEmail(request.email())
+                .orElse(null);
+
+        if (user == null) {
+
+            System.out.println(
+                    "===== USER KHONG TON TAI ====="
+            );
+
+        } else {
+
+            System.out.println(
+                    "===== USER FOUND ====="
+            );
+
+            System.out.println(
+                    "ROLE = " + user.getRole()
+            );
+
+            System.out.println(
+                    "PASSWORD DB = "
+                            + user.getPassword()
+            );
+
+            boolean matches =
+                    passwordEncoder.matches(
+                            request.password(),
+                            user.getPassword()
+                    );
+
+            System.out.println(
+                    "PASSWORD MATCH = "
+                            + matches
+            );
+        }
+
 
         Authentication authentication =
-                authenticationManager
-                        .authenticate(
-                                new UsernamePasswordAuthenticationToken(
-                                        request.email(),
-                                        request.password()
-                                )
-                        );
-
+                authenticationManager.authenticate(
+                        new UsernamePasswordAuthenticationToken(
+                                request.email(),
+                                request.password()
+                        )
+                );
 
         UserPrincipal principal =
                 (UserPrincipal)
-                        authentication
-                                .getPrincipal();
-
+                        authentication.getPrincipal();
 
         String accessToken =
-                jwtService
-                        .generateAccessToken(
-                                principal
-                        );
-
+                jwtService.generateAccessToken(
+                        principal
+                );
 
         String refreshToken =
-                jwtService
-                        .generateRefreshToken(
-                                principal
-                        );
-
+                jwtService.generateRefreshToken(
+                        principal
+                );
 
         return new TokenResponse(
                 accessToken,

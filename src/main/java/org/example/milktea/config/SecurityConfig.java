@@ -99,9 +99,9 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // =========================
-                        // AUTH - PUBLIC
-                        // =========================
+                        // =============================
+                        // AUTH PUBLIC
+                        // =============================
 
                         .requestMatchers(
                                 "/api/auth/**"
@@ -109,9 +109,9 @@ public class SecurityConfig {
                         .permitAll()
 
 
-                        // =========================
-                        // PRODUCTS - GET PUBLIC
-                        // =========================
+                        // =============================
+                        // PRODUCTS GET PUBLIC
+                        // =============================
 
                         .requestMatchers(
                                 HttpMethod.GET,
@@ -121,9 +121,9 @@ public class SecurityConfig {
                         .permitAll()
 
 
-                        // =========================
-                        // PRODUCTS - CREATE
-                        // =========================
+                        // =============================
+                        // PRODUCTS ADMIN / STAFF
+                        // =============================
 
                         .requestMatchers(
                                 HttpMethod.POST,
@@ -134,11 +134,6 @@ public class SecurityConfig {
                                 "ROLE_STAFF"
                         )
 
-
-                        // =========================
-                        // PRODUCTS - UPDATE
-                        // =========================
-
                         .requestMatchers(
                                 HttpMethod.PUT,
                                 "/api/products/**"
@@ -147,11 +142,6 @@ public class SecurityConfig {
                                 "ROLE_ADMIN",
                                 "ROLE_STAFF"
                         )
-
-
-                        // =========================
-                        // PRODUCTS - DELETE
-                        // =========================
 
                         .requestMatchers(
                                 HttpMethod.DELETE,
@@ -163,12 +153,70 @@ public class SecurityConfig {
                         )
 
 
-                        // =========================
+                        // =============================
+                        // CUSTOMER CREATE ORDER
+                        // =============================
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/orders"
+                        )
+                        .hasAuthority(
+                                "ROLE_CUSTOMER"
+                        )
+
+
+                        // =============================
+                        // CUSTOMER MY ORDER HISTORY
+                        // IMPORTANT: đặt /my trước /api/orders
+                        // =============================
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/orders/my"
+                        )
+                        .hasAuthority(
+                                "ROLE_CUSTOMER"
+                        )
+
+
+                        // =============================
+                        // STAFF / ADMIN GET ALL ORDERS
+                        // =============================
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/orders"
+                        )
+                        .hasAnyAuthority(
+                                "ROLE_STAFF",
+                                "ROLE_ADMIN"
+                        )
+
+
+                        // =============================
+                        // STAFF UPDATE STATUS
+                        // =============================
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/orders/*/status"
+                        )
+                        .hasAuthority(
+                                "ROLE_STAFF"
+                        )
+
+
+                        // =============================
                         // OTHER APIs
-                        // =========================
+                        // =============================
 
                         .anyRequest()
                         .authenticated()
+                )
+                .addFilterBefore(
+                        jwtFilter,
+                        UsernamePasswordAuthenticationFilter.class
                 );
         return http.build();
     }
