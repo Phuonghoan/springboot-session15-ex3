@@ -16,6 +16,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 public class SecurityConfig {
@@ -25,7 +26,6 @@ public class SecurityConfig {
 
         return new BCryptPasswordEncoder();
     }
-
 
     @Bean
     public AuthenticationProvider
@@ -57,7 +57,6 @@ public class SecurityConfig {
                 provider
         );
     }
-
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -100,23 +99,77 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // =========================
+                        // AUTH - PUBLIC
+                        // =========================
+
                         .requestMatchers(
-                                "/api/auth/register",
-                                "/api/auth/login",
-                                "/api/auth/refresh"
+                                "/api/auth/**"
                         )
                         .permitAll()
 
+
+                        // =========================
+                        // PRODUCTS - GET PUBLIC
+                        // =========================
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/products",
+                                "/api/products/**"
+                        )
+                        .permitAll()
+
+
+                        // =========================
+                        // PRODUCTS - CREATE
+                        // =========================
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/products"
+                        )
+                        .hasAnyAuthority(
+                                "ROLE_ADMIN",
+                                "ROLE_STAFF"
+                        )
+
+
+                        // =========================
+                        // PRODUCTS - UPDATE
+                        // =========================
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/products/**"
+                        )
+                        .hasAnyAuthority(
+                                "ROLE_ADMIN",
+                                "ROLE_STAFF"
+                        )
+
+
+                        // =========================
+                        // PRODUCTS - DELETE
+                        // =========================
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/products/**"
+                        )
+                        .hasAnyAuthority(
+                                "ROLE_ADMIN",
+                                "ROLE_STAFF"
+                        )
+
+
+                        // =========================
+                        // OTHER APIs
+                        // =========================
+
                         .anyRequest()
                         .authenticated()
-                )
-
-                .addFilterBefore(
-                        jwtFilter,
-                        UsernamePasswordAuthenticationFilter.class
                 );
-
-
         return http.build();
     }
 }
